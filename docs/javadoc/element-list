@@ -1,0 +1,8 @@
+br.com.littlesummit.backend
+br.com.littlesummit.backend.config
+br.com.littlesummit.backend.controller
+br.com.littlesummit.backend.dto
+br.com.littlesummit.backend.exception
+br.com.littlesummit.backend.model
+br.com.littlesummit.backend.repository
+br.com.littlesummit.backend.service
