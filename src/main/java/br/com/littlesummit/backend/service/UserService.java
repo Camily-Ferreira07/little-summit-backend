@@ -9,6 +9,7 @@ import br.com.littlesummit.backend.model.Role;
 import br.com.littlesummit.backend.model.User;
 import br.com.littlesummit.backend.repository.UserRepository;
 import java.util.List;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,9 +17,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
@@ -27,13 +30,13 @@ public class UserService {
         String normalizedUsername = request.getUsername().trim();
 
         if (userRepository.existsByUsername(normalizedUsername)) {
-            throw new ConflictException("Já existe um utilizador com o username '" + normalizedUsername + "'.");
+            throw new ConflictException("Já existe um usuário com o username '" + normalizedUsername + "'.");
         }
 
         User user = User.builder()
                 .name(request.getName().trim())
                 .username(normalizedUsername)
-                .password(request.getPassword())
+                .password(passwordEncoder.encode(request.getPassword()))
                 .role(request.getRole() != null ? request.getRole() : Role.USUARIO)
                 .active(true)
                 .build();
@@ -63,14 +66,14 @@ public class UserService {
 
         if (!user.getUsername().equalsIgnoreCase(normalizedUsername)
                 && userRepository.existsByUsername(normalizedUsername)) {
-            throw new ConflictException("Já existe um utilizador com o username '" + normalizedUsername + "'.");
+            throw new ConflictException("Já existe um usuário com o username '" + normalizedUsername + "'.");
         }
 
         user.setName(request.getName().trim());
         user.setUsername(normalizedUsername);
 
         if (request.getPassword() != null && !request.getPassword().isBlank()) {
-            user.setPassword(request.getPassword());
+            user.setPassword(passwordEncoder.encode(request.getPassword()));
         }
 
         if (request.getRole() != null) {
@@ -82,6 +85,16 @@ public class UserService {
     }
 
     @Transactional
+    public UserResponseDTO updateStatus(Long id, Boolean active) {
+        if (active == null) {
+            throw new BusinessRuleException("O campo 'active' é obrigatório.");
+        }
+        User user = getUserOrThrow(id);
+        user.setActive(active);
+        return new UserResponseDTO(userRepository.save(user));
+    }
+
+    @Transactional
     public void deactivate(Long id) {
         User user = getUserOrThrow(id);
         user.setActive(false);
@@ -90,12 +103,12 @@ public class UserService {
 
     private User getUserOrThrow(Long id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Utilizador com ID " + id + " não encontrado."));
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário com ID " + id + " não encontrado."));
     }
 
     private void validateRequest(UserRequestDTO request, boolean requirePassword) {
         if (request == null) {
-            throw new BusinessRuleException("Os dados do utilizador são obrigatórios.");
+            throw new BusinessRuleException("Os dados do usuário são obrigatórios.");
         }
         if (request.getName() == null || request.getName().isBlank()) {
             throw new BusinessRuleException("O campo 'name' é obrigatório.");

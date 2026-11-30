@@ -2,12 +2,14 @@ package br.com.littlesummit.backend.controller;
 
 import br.com.littlesummit.backend.dto.UserRequestDTO;
 import br.com.littlesummit.backend.dto.UserResponseDTO;
+import br.com.littlesummit.backend.dto.UserStatusRequestDTO;
 import br.com.littlesummit.backend.service.UserService;
 import java.net.URI;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -51,6 +53,13 @@ public class UserController {
             @PathVariable Long id,
             @RequestBody UserRequestDTO request) {
         return ResponseEntity.ok(userService.update(id, request));
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<UserResponseDTO> updateStatus(
+            @PathVariable Long id,
+            @RequestBody UserStatusRequestDTO request) {
+        return ResponseEntity.ok(userService.updateStatus(id, request != null ? request.active() : null));
     }
 
     @DeleteMapping("/{id}")
