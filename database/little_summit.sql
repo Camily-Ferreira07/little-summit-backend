@@ -98,36 +98,3 @@ CREATE INDEX idx_history_created  ON history (created_at);
 CREATE INDEX idx_sm_material      ON stock_movements (material_id, occurred_at);
 CREATE INDEX idx_po_product       ON production_orders (product_id);
 
--- =====================================================================
--- Dados de exemplo
--- =====================================================================
-
-INSERT INTO materials (name, unit, current_quantity, minimum_quantity) VALUES
-('Chapa de Aço',        'un', 50.00,  10.00),
-('Parafuso Sextavado',  'un', 200.00, 50.00),
-('Tinta Industrial',    'L',  15.00,  5.00),
-('Barra de Alumínio',   'm',  80.00,  20.00),
-('Cabo de Cobre',       'm',  120.00, 30.00),
-('Rolamento',           'un', 40.00,  10.00),
-('Borracha Vedante',    'm',  25.00,  8.00),
-('Solvente',            'L',  6.00,   5.00);
-
-INSERT INTO products (name, description) VALUES
-('Suporte Metálico Padrão', 'Suporte estrutural montado e pintado'),
-('Painel Elétrico Básico',  'Painel com cabeamento e chapa de proteção'),
-('Eixo com Rolamento',      'Conjunto de eixo de alumínio com rolamentos');
-
-INSERT INTO product_materials (product_id, material_id, quantity_per_unit) VALUES
--- Suporte Metálico Padrão
-(1, 1, 2.00),   -- 2 chapas de aço
-(1, 2, 8.00),   -- 8 parafusos
-(1, 3, 0.50),   -- 0,5 L de tinta
--- Painel Elétrico Básico
-(2, 1, 1.00),   -- 1 chapa de aço
-(2, 2, 4.00),   -- 4 parafusos
-(2, 5, 6.00),   -- 6 m de cabo
--- Eixo com Rolamento
-(3, 4, 1.50),   -- 1,5 m de barra de alumínio
-(3, 6, 2.00),   -- 2 rolamentos
-(3, 7, 0.30);   -- 0,3 m de borracha
-

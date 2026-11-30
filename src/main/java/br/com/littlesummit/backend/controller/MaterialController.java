@@ -1,44 +1,41 @@
-
 package br.com.littlesummit.backend.controller;
 
+import br.com.littlesummit.backend.dto.MaterialRequestDTO;
 import br.com.littlesummit.backend.dto.MaterialResponseDTO;
-import br.com.littlesummit.backend.repository.MaterialRepository;
-
+import br.com.littlesummit.backend.service.MaterialService;
+import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
-/**
- * Controller responsável pela consulta de materiais
- * e pela identificação de estoque crítico.
- */
 @RestController
 @RequestMapping("/api/materials")
 @RequiredArgsConstructor
 public class MaterialController {
 
-    private final MaterialRepository materialRepository;
+    private final MaterialService materialService;
 
-    /**
-     * Lista todos os materiais cadastrados.
-     */
     @GetMapping
     public List<MaterialResponseDTO> findAll() {
-        return materialRepository.findAllByOrderByNameAsc()
-                .stream()
-                .map(MaterialResponseDTO::from)
-                .toList();
+        return materialService.findAll();
     }
 
-    /**
-     * Lista os materiais em situação de estoque crítico.
-     */
     @GetMapping("/low-stock")
     public List<MaterialResponseDTO> findLowStock() {
-        return materialRepository.findLowStockMaterials()
-                .stream()
-                .map(MaterialResponseDTO::from)
-                .toList();
+        return materialService.findLowStock();
+    }
+
+    @PostMapping
+    public ResponseEntity<MaterialResponseDTO> create(@Valid @RequestBody MaterialRequestDTO request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(materialService.create(request));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<MaterialResponseDTO> update(
+            @PathVariable Long id,
+            @Valid @RequestBody MaterialRequestDTO request) {
+        return ResponseEntity.ok(materialService.update(id, request));
     }
 }

@@ -1,43 +1,41 @@
-
 package br.com.littlesummit.backend.controller;
 
+import br.com.littlesummit.backend.dto.ProductRequestDTO;
 import br.com.littlesummit.backend.dto.ProductResponseDTO;
-import br.com.littlesummit.backend.repository.ProductRepository;
-
+import br.com.littlesummit.backend.service.ProductService;
+import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
-/**
- * Controller responsável pela consulta de produtos.
- */
 @RestController
 @RequestMapping("/api/products")
 @RequiredArgsConstructor
 public class ProductController {
 
-    private final ProductRepository productRepository;
+    private final ProductService productService;
 
-    /**
-     * Lista todos os produtos cadastrados.
-     */
     @GetMapping
     public List<ProductResponseDTO> findAll() {
-        return productRepository.findAllByOrderByNameAsc()
-                .stream()
-                .map(ProductResponseDTO::from)
-                .toList();
+        return productService.findAll();
     }
 
-    /**
-     * Lista somente os produtos ativos.
-     */
     @GetMapping("/active")
     public List<ProductResponseDTO> findActive() {
-        return productRepository.findByActiveTrueOrderByNameAsc()
-                .stream()
-                .map(ProductResponseDTO::from)
-                .toList();
+        return productService.findActive();
+    }
+
+    @PostMapping
+    public ResponseEntity<ProductResponseDTO> create(@Valid @RequestBody ProductRequestDTO request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(productService.create(request));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ProductResponseDTO> update(
+            @PathVariable Long id,
+            @Valid @RequestBody ProductRequestDTO request) {
+        return ResponseEntity.ok(productService.update(id, request));
     }
 }
